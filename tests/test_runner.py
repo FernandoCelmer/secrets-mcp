@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from secrets_mcp import rules, runner, vault
+from secrets_mcp import dialogs, rules, runner, vault
 from secrets_mcp.errors import CommandError, DialogError
 
 SECRET = "s3cr3t-Value/+ 42"
@@ -71,3 +71,25 @@ def test_timeout(approvals):
 
     with pytest.raises(CommandError):
         runner.run("xpto", [PYTHON, "-c", script], {"T": "token"}, timeout=1)
+
+
+def test_always_skips_the_dialog_in_that_folder_only(monkeypatch, tmp_path):
+    asked = []
+    monkeypatch.setattr(
+        dialogs, "approve", lambda message: asked.append(message) or True
+    )
+    other = tmp_path / "other"
+    other.mkdir()
+
+    for folder in (tmp_path, tmp_path, other):
+        runner.run("xpto", [PYTHON, "-c", "pass"], {"T": "token"}, str(folder))
+
+    assert len(asked) == 2
+
+
+def test_replacing_the_secret_drops_the_folder(denial, tmp_path):
+    rules.add_folder("xpto", "token", str(tmp_path.resolve()))
+    vault.set_secret("xpto", "token", SECRET)
+
+    with pytest.raises(DialogError):
+        runner.run("xpto", [PYTHON], {"T": "token"}, str(tmp_path))

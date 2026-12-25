@@ -4,7 +4,7 @@ import os
 import subprocess
 import sys
 
-from secrets_mcp.config import DIALOG_TIMEOUT
+from secrets_mcp.config import ALWAYS_LABEL, DIALOG_TIMEOUT
 from secrets_mcp.dialogs import linux, macos, windows
 from secrets_mcp.errors import DialogError
 
@@ -32,10 +32,14 @@ def _show(kind: str, message: str) -> str:
     except subprocess.TimeoutExpired as error:
         raise DialogError("dialog timed out") from error
 
-    if result.returncode != 0:
+    answer = result.stdout.removesuffix("\n")
+
+    if result.returncode != 0 and not (
+        kind == "approve" and answer == ALWAYS_LABEL
+    ):
         raise DialogError("denied or cancelled by user")
 
-    return result.stdout.removesuffix("\n")
+    return answer
 
 
 def ask_secret(message: str) -> str:
@@ -44,3 +48,8 @@ def ask_secret(message: str) -> str:
 
 def confirm(message: str) -> None:
     _show("confirm", message)
+
+
+def approve(message: str) -> bool:
+    """Allow a command; true when the user chose to always allow it."""
+    return _show("approve", message) == ALWAYS_LABEL

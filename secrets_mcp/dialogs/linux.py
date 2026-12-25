@@ -1,3 +1,5 @@
+from secrets_mcp.config import ALWAYS_LABEL
+
 Invocation = tuple[list[str], dict[str, str]]
 
 
@@ -26,3 +28,9 @@ def confirm(message: str) -> Invocation:
     ]
 
     return command, {}
+
+
+def approve(message: str) -> Invocation:
+    command, extra = confirm(message)
+
+    return [*command, f"--extra-button={ALWAYS_LABEL}"], extra
