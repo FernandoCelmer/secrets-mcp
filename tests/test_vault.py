@@ -28,9 +28,15 @@ def test_invalid_name(memory, name):
         vault.set_secret("xpto", name, "value-123")
 
 
-def test_short_secret_is_refused(memory):
+def test_short_secret_is_stored(memory):
+    vault.set_secret("xpto", "key", "1")
+
+    assert vault.get_secret("xpto", "key") == "1"
+
+
+def test_empty_secret_is_refused(memory):
     with pytest.raises(VaultError):
-        vault.set_secret("xpto", "key", "abc")
+        vault.set_secret("xpto", "key", "")
 
 
 def test_replacing_a_secret_clears_rules(memory):

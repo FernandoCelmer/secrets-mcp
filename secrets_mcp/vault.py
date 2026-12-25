@@ -1,7 +1,6 @@
 """Storing and reading secrets."""
 
 from secrets_mcp import index, keychain
-from secrets_mcp.config import MIN_SECRET_LENGTH
 from secrets_mcp.errors import VaultError
 from secrets_mcp.reference import Reference
 
@@ -21,10 +20,8 @@ def exists(context: str, name: str) -> bool:
 def set_secret(context: str, name: str, value: str) -> None:
     reference = Reference(context, name)
 
-    if len(value) < MIN_SECRET_LENGTH:
-        raise VaultError(
-            f"secret must have at least {MIN_SECRET_LENGTH} characters"
-        )
+    if not value:
+        raise VaultError("secret is empty")
 
     keychain.delete(reference.key("rules"))
     keychain.write(reference.key("value"), value)

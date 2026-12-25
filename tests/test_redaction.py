@@ -27,5 +27,9 @@ def test_redacts_each_line_of_a_multiline_secret():
     assert redact("line-two", ["line-one\nline-two"]) == MASK
 
 
+def test_short_secret_is_masked_only_when_alone():
+    assert redact("pin=42, port 4242", ["42"]) == f"pin={MASK}, port 4242"
+
+
 def test_text_without_secrets_is_untouched():
     assert redact("hello", []) == "hello"
