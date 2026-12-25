@@ -1,0 +1,30 @@
+name: Setup Poetry
+description: Set up Python and Poetry and install dependencies
+
+inputs:
+  python-version:
+    description: Python version to use
+    required: true
+  groups:
+    description: Dependency groups to install
+    required: false
+    default: dev
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python ${{ inputs.python-version }}
+      id: python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install Poetry
+      shell: bash
+      run: pipx install poetry==2.4.1
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        poetry env use "${{ steps.python.outputs.python-path }}"
+        poetry install --with ${{ inputs.groups }} --no-interaction --no-ansi

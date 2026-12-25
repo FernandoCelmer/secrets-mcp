@@ -1,0 +1,73 @@
+import sys
+
+import pytest
+
+from secrets_mcp import runner, vault
+from secrets_mcp.errors import CommandError, DialogError
+
+SECRET = "s3cr3t-Value/+ 42"
+PYTHON = sys.executable
+PRINT = "import os; v = os.environ['T']; print(v); print(v.encode().hex())"
+
+
+@pytest.fixture(autouse=True)
+def secret(memory):
+    vault.set_secret("xpto", "token", SECRET)
+
+
+def test_output_is_redacted(approvals):
+    result = runner.run("xpto", [PYTHON, "-c", PRINT], {"T": "token"})
+
+    assert result.exit_code == 0
+    assert result.stdout.split() == ["[REDACTED]", "[REDACTED]"]
+    assert len(approvals) == 1
+    assert SECRET not in approvals[0]
+
+
+def test_denied_command_does_not_run(denial, tmp_path):
+    marker = tmp_path / "ran"
+    script = f"open({str(marker)!r}, 'w')"
+
+    with pytest.raises(DialogError):
+        runner.run("xpto", [PYTHON, "-c", script], {"T": "token"})
+
+    assert not marker.exists()
+
+
+def test_rule_skips_the_dialog(denial):
+    vault.add_rule("xpto", "token", [PYTHON, "-c"])
+
+    result = runner.run("xpto", [PYTHON, "-c", "pass"], {"T": "token"})
+
+    assert result.exit_code == 0
+
+
+def test_newlines_cannot_forge_dialog_lines(approvals):
+    runner.run("xpto", [PYTHON, "-c", "pass\n\npass"], {"T": "token"})
+
+    assert "pass\\n\\npass" in approvals[0]
+
+
+@pytest.mark.parametrize(
+    ("command", "env", "timeout"),
+    [
+        ([], {"T": "token"}, 60),
+        ([PYTHON], {}, 60),
+        ([PYTHON], {"1BAD": "token"}, 60),
+        ([PYTHON], {"T": "token"}, 0),
+        (["no-such-program-here"], {"T": "token"}, 60),
+        ([PYTHON, "-c", "x" * 3000], {"T": "token"}, 60),
+    ],
+)
+def test_invalid_requests(approvals, command, env, timeout):
+    with pytest.raises(CommandError):
+        runner.run("xpto", command, env, timeout=timeout)
+
+    assert approvals == []
+
+
+def test_timeout(approvals):
+    script = "import time; time.sleep(5)"
+
+    with pytest.raises(CommandError):
+        runner.run("xpto", [PYTHON, "-c", script], {"T": "token"}, timeout=1)
