@@ -5,6 +5,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
 from secrets_mcp import dialogs, vault
+from secrets_mcp.reference import Reference
 from secrets_mcp.results import Saved
 
 
@@ -30,10 +31,10 @@ def register(mcp: FastMCP) -> None:
         Use it when a secret is missing or has to be replaced. The value
         is never returned.
         """
-        vault.validate(context, name)
+        reference = Reference(context, name)
         action = "Replace" if vault.exists(context, name) else "Enter"
         value = await to_thread.run_sync(
-            dialogs.ask_secret, f"{action} the secret {context}/{name}"
+            dialogs.ask_secret, f"{action} the secret {reference}"
         )
         vault.set_secret(context, name, value)
 

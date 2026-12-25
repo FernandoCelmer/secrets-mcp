@@ -1,6 +1,6 @@
 import pytest
 
-from secrets_mcp import vault
+from secrets_mcp import index, rules, vault
 from secrets_mcp.errors import VaultError
 
 
@@ -8,11 +8,11 @@ def test_roundtrip_with_long_value(memory):
     vault.set_secret("xpto", "key", "x" * 3500)
 
     assert vault.get_secret("xpto", "key") == "x" * 3500
-    assert vault.index() == {"xpto": ["key"]}
+    assert index.read() == {"xpto": ["key"]}
 
     vault.delete_secret("xpto", "key")
 
-    assert vault.index() == {}
+    assert index.read() == {}
     assert memory.items == {}
 
 
@@ -28,18 +28,24 @@ def test_invalid_name(memory, name):
         vault.set_secret("xpto", name, "value-123")
 
 
-def test_short_secret_is_refused(memory):
+def test_short_secret_is_stored(memory):
+    vault.set_secret("xpto", "key", "1")
+
+    assert vault.get_secret("xpto", "key") == "1"
+
+
+def test_empty_secret_is_refused(memory):
     with pytest.raises(VaultError):
-        vault.set_secret("xpto", "key", "abc")
+        vault.set_secret("xpto", "key", "")
 
 
 def test_replacing_a_secret_clears_rules(memory):
     vault.set_secret("xpto", "key", "value-123")
-    vault.add_rule("xpto", "key", ["gh", "api"])
+    rules.add("xpto", "key", ["gh", "api"])
 
-    assert vault.is_allowed("xpto", "key", ["gh", "api", "user"])
-    assert not vault.is_allowed("xpto", "key", ["gh", "repo"])
+    assert rules.allows("xpto", "key", ["gh", "api", "user"])
+    assert not rules.allows("xpto", "key", ["gh", "repo"])
 
     vault.set_secret("xpto", "key", "value-456")
 
-    assert vault.rules("xpto", "key") == []
+    assert rules.of("xpto", "key") == []

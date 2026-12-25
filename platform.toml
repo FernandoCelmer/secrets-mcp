@@ -26,6 +26,7 @@ kind = "git"
 run_by = "github_actions"
 workflow = "docs.yml"
 repository = "https://github.com/FernandoCelmer/secrets-mcp"
+tag_prefix = "docs-v"
 stages = ["docs"]
 
 [gitflow.protection]

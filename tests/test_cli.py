@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from secrets_mcp import cli, vault
+from secrets_mcp import cli, index, rules, vault
 
 
 def test_set_list_delete(memory, monkeypatch, capsys):
@@ -14,18 +14,18 @@ def test_set_list_delete(memory, monkeypatch, capsys):
 
     cli.main(["delete", "xpto", "token"])
 
-    assert vault.index() == {}
+    assert index.read() == {}
 
 
 def test_allow_and_revoke(memory, approvals):
     vault.set_secret("xpto", "token", "value-123")
     cli.main(["allow", "xpto", "token", "--", sys.executable, "-c"])
 
-    assert vault.rules("xpto", "token") == [[sys.executable, "-c"]]
+    assert rules.of("xpto", "token") == [[sys.executable, "-c"]]
 
     cli.main(["revoke", "xpto", "token"])
 
-    assert vault.rules("xpto", "token") == []
+    assert rules.of("xpto", "token") == []
 
 
 def test_run_passes_exit_code_and_redacts(memory, approvals, capsys):

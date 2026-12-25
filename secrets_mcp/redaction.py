@@ -2,6 +2,7 @@
 
 import base64
 import json
+import re
 from urllib.parse import quote, quote_plus
 
 MASK = "[REDACTED]"
@@ -52,5 +53,10 @@ def redact(text: str, secrets: list[str]) -> str:
 
     for needle in sorted(needles, key=len, reverse=True):
         text = text.replace(needle, MASK)
+
+    for secret in secrets:
+        if 0 < len(secret) < MIN_FRAGMENT:
+            alone = rf"(?<![A-Za-z0-9]){re.escape(secret)}(?![A-Za-z0-9])"
+            text = re.sub(alone, MASK, text)
 
     return text
