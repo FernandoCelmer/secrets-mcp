@@ -47,3 +47,10 @@ jobs:
           groups: docs
 
       - run: poetry run mkdocs gh-deploy --force
+
+      - name: Mark the version of the site
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          git tag -f "docs-v$VERSION"
+          git push -f origin "docs-v$VERSION"
