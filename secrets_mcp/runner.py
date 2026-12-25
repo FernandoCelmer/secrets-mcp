@@ -2,14 +2,12 @@
 
 import os
 import re
-import shlex
 import shutil
 import subprocess
 
-from secrets_mcp import dialogs, vault
+from secrets_mcp import approval, vault
 from secrets_mcp.config import (
     DEFAULT_TIMEOUT,
-    DIALOG_LIMIT,
     MAX_TIMEOUT,
     OUTPUT_LIMIT,
 )
@@ -18,7 +16,6 @@ from secrets_mcp.redaction import redact
 from secrets_mcp.results import CommandResult
 
 ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-BATCH_SUFFIXES = (".bat", ".cmd")
 
 
 def resolve_program(program: str, cwd: str | None = None) -> str:
@@ -31,38 +28,6 @@ def resolve_program(program: str, cwd: str | None = None) -> str:
         raise CommandError(f"program not found: {program}")
 
     return found
-
-
-def _needs_approval(
-    context: str, command: list[str], env: dict[str, str]
-) -> bool:
-    if command[0].lower().endswith(BATCH_SUFFIXES):
-        return True
-
-    return not all(
-        vault.is_allowed(context, name, command) for name in env.values()
-    )
-
-
-def _approval_message(
-    context: str,
-    command: list[str],
-    env: dict[str, str],
-    cwd: str | None,
-) -> str:
-    mapping = "\n".join(
-        f"  ${variable} = {context}/{name}" for variable, name in env.items()
-    )
-    shown = shlex.join(command).replace("\r", "\\r").replace("\n", "\\n")
-    message = (
-        f"Allow this command to use these secrets?\n\n{mapping}\n\n"
-        f"Folder: {cwd or os.getcwd()}\n\n{shown}"
-    )
-
-    if len(message) > DIALOG_LIMIT:
-        raise CommandError("command is too long to be reviewed by the user")
-
-    return message
 
 
 def run(
@@ -91,8 +56,7 @@ def run(
     }
     command = [resolve_program(command[0], cwd), *command[1:]]
 
-    if _needs_approval(context, command, env):
-        dialogs.confirm(_approval_message(context, command, env, cwd))
+    approval.require(context, command, env, cwd)
 
     try:
         result = subprocess.run(

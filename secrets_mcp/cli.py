@@ -7,7 +7,7 @@ import sys
 from collections.abc import Callable
 from importlib.metadata import version
 
-from secrets_mcp import dialogs, runner, server, vault
+from secrets_mcp import dialogs, rules, runner, server, vault
 from secrets_mcp.config import DEFAULT_TIMEOUT
 from secrets_mcp.errors import CommandError, SecretsError, VaultError
 
@@ -58,16 +58,16 @@ def allow_command(args: argparse.Namespace) -> None:
         f"Always allow {args.context}/{args.name} for commands starting "
         f"with:\n\n{shlex.join(prefix)}"
     )
-    vault.add_rule(args.context, args.name, prefix)
+    rules.add(args.context, args.name, prefix)
 
 
 def rules_command(args: argparse.Namespace) -> None:
-    for rule in vault.rules(args.context, args.name):
+    for rule in rules.of(args.context, args.name):
         print(shlex.join(rule))
 
 
 def revoke_command(args: argparse.Namespace) -> None:
-    vault.clear_rules(args.context, args.name)
+    rules.clear(args.context, args.name)
 
 
 def parser() -> argparse.ArgumentParser:
