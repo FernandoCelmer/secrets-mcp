@@ -2,7 +2,7 @@
 name = "secrets-mcp"
 type = "library"
 language = "python"
-ci = "github-actions"
+ci = "github"
 
 [source_host]
 kind = "github"
@@ -11,3 +11,32 @@ repo = "FernandoCelmer/secrets-mcp"
 [release]
 strategy = "semver"
 changelog = "conventional"
+
+[[deploy.targets]]
+name = "pypi"
+kind = "pypi"
+run_by = "github_actions"
+workflow = "publish.yml"
+package = "secrets-mcp"
+stages = ["prod"]
+
+[[deploy.targets]]
+name = "docs-site"
+kind = "git"
+run_by = "github_actions"
+workflow = "docs.yml"
+repository = "https://github.com/FernandoCelmer/secrets-mcp"
+stages = ["docs"]
+
+[gitflow.protection]
+enforce = true
+
+[[scopes]]
+name = "prod"
+kind = "library"
+criticality = "medium"
+
+[[scopes]]
+name = "docs"
+kind = "static"
+criticality = "low"
