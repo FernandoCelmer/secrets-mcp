@@ -1,6 +1,6 @@
 [project]
 name = "secrets-mcp"
-version = "0.1.0"
+version = "0.1.1"
 authors = [{ name = "Fernando Celmer", email = "email@fernandocelmer.com" }]
 description = "Local MCP server that lets an AI use secrets without seeing them."
 readme = "README.md"
