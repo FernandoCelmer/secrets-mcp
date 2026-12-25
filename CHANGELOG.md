@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.0 — 2026-12-25
+
+### Features
+- **approval:** allow secrets always in a folder from the dialog (#20)
+
 ## v0.1.1 — 2026-12-25
 
 ### Bug Fixes
