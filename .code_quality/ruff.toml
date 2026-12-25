@@ -1,0 +1,17 @@
+line-length = 79
+target-version = "py310"
+
+[lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "ARG", "SIM", "S"]
+ignore = ["E501", "S603"]
+
+[lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/**" = ["ARG", "S"]
+
+[lint.isort]
+known-first-party = ["secrets_mcp"]
+
+[format]
+quote-style = "double"
+indent-style = "space"

@@ -1,0 +1,13 @@
+[project]
+name = "secrets-mcp"
+type = "library"
+language = "python"
+ci = "github-actions"
+
+[source_host]
+kind = "github"
+repo = "FernandoCelmer/secrets-mcp"
+
+[release]
+strategy = "semver"
+changelog = "conventional"
