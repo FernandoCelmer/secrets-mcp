@@ -1,0 +1,48 @@
+site_name: secrets-mcp
+site_description: Let your AI use secrets without handing them over.
+site_url: https://fernandocelmer.github.io/secrets-mcp/
+repo_name: FernandoCelmer/secrets-mcp
+repo_url: https://github.com/FernandoCelmer/secrets-mcp
+copyright: Fernando Celmer
+
+plugins:
+  - search
+  - simple-blog-posts
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - MCP and skills: mcp.md
+  - Command line: cli.md
+  - Python library: library.md
+  - Security: security.md
+  - Architecture: architecture.md
+  - Blog: blog.md
+
+theme:
+  name: simple-blog
+  theme_style: light
+  site_name_style: bold
+  title_style: bold
+  sidebar: true
+  navigation_depth: 2
+  highlightjs: true
+  blog:
+    layout: compact
+    author: Fernando Celmer
+    github: FernandoCelmer
+  components:
+    site_name: true
+    title: true
+    menu: true
+    preview: true
+    footer: true
+    page_dates: false
+  hljs_languages:
+    - yaml
+    - python
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.superfences
