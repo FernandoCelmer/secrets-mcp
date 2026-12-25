@@ -10,14 +10,20 @@ from secrets_mcp.errors import CommandError
 BATCH_SUFFIXES = (".bat", ".cmd")
 
 
+def _is_batch(command: list[str]) -> bool:
+    return command[0].lower().endswith(BATCH_SUFFIXES)
+
+
 def _is_required(
-    context: str, command: list[str], env: dict[str, str]
+    context: str, command: list[str], env: dict[str, str], folder: str
 ) -> bool:
-    if command[0].lower().endswith(BATCH_SUFFIXES):
+    if _is_batch(command):
         return True
 
     return not all(
-        rules.allows(context, name, command) for name in env.values()
+        folder in rules.folders(context, name)
+        or rules.allows(context, name, command)
+        for name in env.values()
     )
 
 
@@ -25,7 +31,7 @@ def _message(
     context: str,
     command: list[str],
     env: dict[str, str],
-    cwd: str | None,
+    folder: str,
 ) -> str:
     mapping = "\n".join(
         f"  ${variable} = {context}/{name}" for variable, name in env.items()
@@ -33,7 +39,7 @@ def _message(
     shown = shlex.join(command).replace("\r", "\\r").replace("\n", "\\n")
     message = (
         f"Allow this command to use these secrets?\n\n{mapping}\n\n"
-        f"Folder: {cwd or os.getcwd()}\n\n{shown}"
+        f"Folder: {folder}\n\n{shown}"
     )
 
     if len(message) > DIALOG_LIMIT:
@@ -48,5 +54,15 @@ def require(
     env: dict[str, str],
     cwd: str | None,
 ) -> None:
-    if _is_required(context, command, env):
-        dialogs.confirm(_message(context, command, env, cwd))
+    folder = os.path.realpath(cwd or os.getcwd())
+
+    if not _is_required(context, command, env, folder):
+        return
+
+    message = _message(context, command, env, folder)
+
+    if _is_batch(command):
+        dialogs.confirm(message)
+    elif dialogs.approve(message):
+        for name in env.values():
+            rules.add_folder(context, name, folder)

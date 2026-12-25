@@ -1,3 +1,5 @@
+from secrets_mcp.config import ALWAYS_LABEL
+
 ASK = """on run argv
 activate
 set answer to display dialog (item 1 of argv) with title "secrets-mcp" default answer "" with hidden answer
@@ -10,6 +12,12 @@ display dialog (item 1 of argv) with title "secrets-mcp" buttons {"Deny", "Allow
 return "yes"
 end run"""
 
+APPROVE = f"""on run argv
+activate
+set answer to display dialog (item 1 of argv) with title "secrets-mcp" buttons {{"Deny", "{ALWAYS_LABEL}", "Allow once"}} default button "Deny" cancel button "Deny" with icon caution
+return button returned of answer
+end run"""
+
 Invocation = tuple[list[str], dict[str, str]]
 
 
@@ -19,3 +27,7 @@ def ask(message: str) -> Invocation:
 
 def confirm(message: str) -> Invocation:
     return ["/usr/bin/osascript", "-e", CONFIRM, message], {}
+
+
+def approve(message: str) -> Invocation:
+    return ["/usr/bin/osascript", "-e", APPROVE, message], {}

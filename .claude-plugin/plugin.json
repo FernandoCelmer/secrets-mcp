@@ -1,6 +1,6 @@
 {
   "name": "secrets-mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Use secrets from the OS keychain without showing them to the model.",
   "author": { "name": "Fernando Celmer" },
   "license": "MIT",

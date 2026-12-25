@@ -1,3 +1,5 @@
+from secrets_mcp.config import ALWAYS_LABEL
+
 MESSAGE_VARIABLE = "SECRETS_MCP_MESSAGE"
 
 PREAMBLE = """
@@ -28,6 +30,24 @@ if ($answer -ne 'Yes') { exit 1 }
 """
 )
 
+APPROVE = (
+    PREAMBLE
+    + f"""
+$form = New-Object Windows.Forms.Form -Property @{{Text='secrets-mcp';Width=560;Height=380;TopMost=$true;StartPosition='CenterScreen'}}
+$text = $env:SECRETS_MCP_MESSAGE -replace "`n", "`r`n"
+$box = New-Object Windows.Forms.TextBox -Property @{{Text=$text;Left=12;Top=12;Width=520;Height=270;Multiline=$true;ReadOnly=$true;ScrollBars='Vertical';TabStop=$false}}
+$deny = New-Object Windows.Forms.Button -Property @{{Text='Deny';Left=12;Top=295;Width=100;DialogResult='Cancel'}}
+$always = New-Object Windows.Forms.Button -Property @{{Text='{ALWAYS_LABEL}';Left=262;Top=295;Width=160;DialogResult='Yes'}}
+$once = New-Object Windows.Forms.Button -Property @{{Text='Allow once';Left=432;Top=295;Width=100;DialogResult='OK'}}
+$form.Controls.AddRange(@($box,$deny,$always,$once))
+$form.AcceptButton = $deny
+$form.CancelButton = $deny
+$form.ActiveControl = $deny
+$answer = $form.ShowDialog()
+if ($answer -eq 'Yes') {{ [Console]::Out.Write('{ALWAYS_LABEL}') }} elseif ($answer -ne 'OK') {{ exit 1 }}
+"""
+)
+
 Invocation = tuple[list[str], dict[str, str]]
 
 
@@ -43,3 +63,7 @@ def ask(message: str) -> Invocation:
 
 def confirm(message: str) -> Invocation:
     return _powershell(CONFIRM, message)
+
+
+def approve(message: str) -> Invocation:
+    return _powershell(APPROVE, message)

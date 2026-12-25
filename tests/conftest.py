@@ -40,6 +40,7 @@ def memory(monkeypatch):
 def approvals(monkeypatch):
     asked = []
     monkeypatch.setattr(dialogs, "confirm", asked.append)
+    monkeypatch.setattr(dialogs, "approve", asked.append)
 
     return asked
 
@@ -50,3 +51,4 @@ def denial(monkeypatch):
         raise DialogError("denied")
 
     monkeypatch.setattr(dialogs, "confirm", deny)
+    monkeypatch.setattr(dialogs, "approve", deny)
