@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.1.0 — 2026-12-25
+
+### Features
+- **plugin:** add the plugin manifest, skills and client examples
+- **library:** publish the typed Python API
+- **cli:** add the secrets-mcp command
+- **mcp:** expose tools that never return a secret value
+- **runner:** run commands with injected secrets and redacted output
+- **dialogs:** add native approval and input windows for macOS, Windows and Linux
+- **vault:** store secrets in the secure store of each operating system
+
+### Docs
+- add README, documentation site and project guides
+
+### Tests
+- cover vault, keychain, dialogs, runner, server, CLI and library
+
+### Build
+- set up packaging, code quality and project metadata
+
+### CI
+- test on macOS, Windows and Linux, release and publish docs
+
 ## v0.1.0 (unreleased)
 
 ### Features
