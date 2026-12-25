@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.1 — 2026-12-25
+
+### Bug Fixes
+- accept short secrets and let the docs deploy be verified (#15)
+
+### Refactoring
+- give vault, rules, index and approval one responsibility each (#13)
+
 ## v0.1.0 — 2026-12-25
 
 ### Features
