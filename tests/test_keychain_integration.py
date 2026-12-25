@@ -29,4 +29,4 @@ def test_real_keychain_roundtrip():
     finally:
         vault.delete_secret(context, "dummy")
 
-    assert context not in vault.index()
+    assert context not in vault.list_contexts()

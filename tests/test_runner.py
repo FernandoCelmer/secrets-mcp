@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from secrets_mcp import runner, vault
+from secrets_mcp import rules, runner, vault
 from secrets_mcp.errors import CommandError, DialogError
 
 SECRET = "s3cr3t-Value/+ 42"
@@ -35,7 +35,7 @@ def test_denied_command_does_not_run(denial, tmp_path):
 
 
 def test_rule_skips_the_dialog(denial):
-    vault.add_rule("xpto", "token", [PYTHON, "-c"])
+    rules.add("xpto", "token", [PYTHON, "-c"])
 
     result = runner.run("xpto", [PYTHON, "-c", "pass"], {"T": "token"})
 
