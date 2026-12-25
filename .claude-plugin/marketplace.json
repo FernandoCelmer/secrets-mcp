@@ -1,0 +1,13 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "secrets-mcp",
+  "description": "secrets-mcp server and skills",
+  "owner": { "name": "Fernando Celmer" },
+  "plugins": [
+    {
+      "name": "secrets-mcp",
+      "description": "Use secrets from the OS keychain without showing them to the model.",
+      "source": "./"
+    }
+  ]
+}

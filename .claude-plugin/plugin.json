@@ -1,0 +1,10 @@
+{
+  "name": "secrets-mcp",
+  "version": "0.1.0",
+  "description": "Use secrets from the OS keychain without showing them to the model.",
+  "author": { "name": "Fernando Celmer" },
+  "license": "MIT",
+  "mcpServers": {
+    "secrets": { "command": "secrets-mcp", "args": ["serve"] }
+  }
+}

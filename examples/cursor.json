@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "secrets": {
+      "command": "secrets-mcp",
+      "args": ["serve"]
+    }
+  }
+}
