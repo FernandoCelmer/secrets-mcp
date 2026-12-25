@@ -65,6 +65,9 @@ def rules_command(args: argparse.Namespace) -> None:
     for rule in rules.of(args.context, args.name):
         print(shlex.join(rule))
 
+    for folder in rules.folders(args.context, args.name):
+        print(f"any command in {folder}")
+
 
 def revoke_command(args: argparse.Namespace) -> None:
     rules.clear(args.context, args.name)
@@ -116,8 +119,20 @@ def parser() -> argparse.ArgumentParser:
         "context",
         "name",
     )
-    add("rules", rules_command, "show allowed prefixes", "context", "name")
-    add("revoke", revoke_command, "remove the prefixes", "context", "name")
+    add(
+        "rules",
+        rules_command,
+        "show allowed prefixes and folders",
+        "context",
+        "name",
+    )
+    add(
+        "revoke",
+        revoke_command,
+        "remove the prefixes and folders",
+        "context",
+        "name",
+    )
 
     return root
 
