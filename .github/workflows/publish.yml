@@ -1,0 +1,49 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release to publish, without the v prefix
+        required: true
+      registry:
+        description: pypi or testpypi, sent by the platform
+        required: true
+      skip_gates:
+        description: Gates to skip, sent by the platform
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.registry }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-poetry
+        with:
+          python-version: "3.13"
+
+      - name: Runs on the tag of the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          test "$GITHUB_REF" = "refs/tags/v$VERSION"
+          test "$(poetry version --short)" = "$VERSION"
+
+      - run: poetry build
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: ${{ inputs.registry == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
