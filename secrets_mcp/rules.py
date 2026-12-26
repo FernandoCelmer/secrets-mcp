@@ -1,9 +1,11 @@
-"""What the user allowed without a dialog: command prefixes and folders."""
+"""What the user allowed without a dialog: everything or command prefixes."""
 
 import json
 
 from secrets_mcp import keychain, vault
 from secrets_mcp.reference import Reference
+
+ALL_KEY = "*/approval"
 
 
 def of(context: str, name: str) -> list[list[str]]:
@@ -23,26 +25,20 @@ def add(context: str, name: str, prefix: list[str]) -> None:
         )
 
 
-def folders(context: str, name: str) -> list[str]:
-    raw = keychain.read(Reference(context, name).key("folders"))
-
-    return json.loads(raw) if raw else []
+def allows_all() -> bool:
+    return keychain.read(ALL_KEY) is not None
 
 
-def add_folder(context: str, name: str, folder: str) -> None:
-    vault.get_secret(context, name)
-    current = folders(context, name)
+def allow_all() -> None:
+    keychain.write(ALL_KEY, "true")
 
-    if folder not in current:
-        keychain.write(
-            Reference(context, name).key("folders"),
-            json.dumps([*current, folder]),
-        )
+
+def revoke_all() -> None:
+    keychain.delete(ALL_KEY)
 
 
 def clear(context: str, name: str) -> None:
     keychain.delete(Reference(context, name).key("rules"))
-    keychain.delete(Reference(context, name).key("folders"))
 
 
 def allows(context: str, name: str, command: list[str]) -> bool:

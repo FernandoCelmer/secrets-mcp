@@ -48,7 +48,7 @@ def test_unsupported_platform(monkeypatch):
 
 @pytest.mark.parametrize(
     ("output", "always"),
-    [("Always in this folder\n", True), ("Allow once\n", False)],
+    [("Always allow all\n", True), ("Allow once\n", False)],
 )
 def test_approve(platform, monkeypatch, output, always):
     answer(monkeypatch, 0, output)
@@ -58,7 +58,7 @@ def test_approve(platform, monkeypatch, output, always):
 
 def test_zenity_extra_button_exits_with_one(monkeypatch):
     monkeypatch.setattr(dialogs.sys, "platform", "linux")
-    answer(monkeypatch, 1, "Always in this folder\n")
+    answer(monkeypatch, 1, "Always allow all\n")
 
     assert dialogs.approve("message") is True
 

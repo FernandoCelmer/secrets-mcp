@@ -65,12 +65,17 @@ def rules_command(args: argparse.Namespace) -> None:
     for rule in rules.of(args.context, args.name):
         print(shlex.join(rule))
 
-    for folder in rules.folders(args.context, args.name):
-        print(f"any command in {folder}")
+    if rules.allows_all():
+        print("any command, any secret")
 
 
 def revoke_command(args: argparse.Namespace) -> None:
-    rules.clear(args.context, args.name)
+    if args.all:
+        rules.revoke_all()
+    elif args.context and args.name:
+        rules.clear(args.context, args.name)
+    else:
+        raise VaultError("give a context and a name, or --all")
 
 
 def parser() -> argparse.ArgumentParser:
@@ -122,17 +127,14 @@ def parser() -> argparse.ArgumentParser:
     add(
         "rules",
         rules_command,
-        "show allowed prefixes and folders",
+        "show what runs without approval",
         "context",
         "name",
     )
-    add(
-        "revoke",
-        revoke_command,
-        "remove the prefixes and folders",
-        "context",
-        "name",
-    )
+    revoke = add("revoke", revoke_command, "ask for approval again")
+    revoke.add_argument("context", nargs="?")
+    revoke.add_argument("name", nargs="?")
+    revoke.add_argument("--all", action="store_true")
 
     return root
 
