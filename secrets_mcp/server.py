@@ -12,7 +12,7 @@ context. You never receive their values.
 Refer to a secret by name and use run_with_secrets to inject it as an
 environment variable. Never ask the user to type a secret in chat: call
 request_secret instead. Do not try to print, encode, transform or save a
-secret. When the user denies a command, stop and report it."""
+secret."""
 
 
 def build() -> FastMCP:

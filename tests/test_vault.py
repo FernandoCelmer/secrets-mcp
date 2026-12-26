@@ -1,6 +1,6 @@
 import pytest
 
-from secrets_mcp import index, rules, vault
+from secrets_mcp import index, vault
 from secrets_mcp.errors import VaultError
 
 
@@ -37,15 +37,3 @@ def test_short_secret_is_stored(memory):
 def test_empty_secret_is_refused(memory):
     with pytest.raises(VaultError):
         vault.set_secret("xpto", "key", "")
-
-
-def test_replacing_a_secret_clears_rules(memory):
-    vault.set_secret("xpto", "key", "value-123")
-    rules.add("xpto", "key", ["gh", "api"])
-
-    assert rules.allows("xpto", "key", ["gh", "api", "user"])
-    assert not rules.allows("xpto", "key", ["gh", "repo"])
-
-    vault.set_secret("xpto", "key", "value-456")
-
-    assert rules.of("xpto", "key") == []

@@ -1,8 +1,7 @@
 import pytest
 from keyring.backend import KeyringBackend
 
-from secrets_mcp import dialogs, keychain
-from secrets_mcp.errors import DialogError
+from secrets_mcp import keychain
 
 
 class MemoryKeyring(KeyringBackend):
@@ -34,21 +33,3 @@ def memory(monkeypatch):
     monkeypatch.setattr(keychain, "backend", lambda: store)
 
     return store
-
-
-@pytest.fixture
-def approvals(monkeypatch):
-    asked = []
-    monkeypatch.setattr(dialogs, "confirm", asked.append)
-    monkeypatch.setattr(dialogs, "approve", asked.append)
-
-    return asked
-
-
-@pytest.fixture
-def denial(monkeypatch):
-    def deny(message):
-        raise DialogError("denied")
-
-    monkeypatch.setattr(dialogs, "confirm", deny)
-    monkeypatch.setattr(dialogs, "approve", deny)

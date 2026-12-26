@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from secrets_mcp import cli, index, rules, vault
+from secrets_mcp import cli, index, vault
 
 
 def test_set_list_delete(memory, monkeypatch, capsys):
@@ -17,18 +17,7 @@ def test_set_list_delete(memory, monkeypatch, capsys):
     assert index.read() == {}
 
 
-def test_allow_and_revoke(memory, approvals):
-    vault.set_secret("xpto", "token", "value-123")
-    cli.main(["allow", "xpto", "token", "--", sys.executable, "-c"])
-
-    assert rules.of("xpto", "token") == [[sys.executable, "-c"]]
-
-    cli.main(["revoke", "xpto", "token"])
-
-    assert rules.of("xpto", "token") == []
-
-
-def test_run_passes_exit_code_and_redacts(memory, approvals, capsys):
+def test_run_passes_exit_code_and_redacts(memory, capsys):
     vault.set_secret("xpto", "token", "value-123")
     script = "import os, sys; print(os.environ['T']); sys.exit(3)"
 
@@ -51,5 +40,5 @@ def test_run_passes_exit_code_and_redacts(memory, approvals, capsys):
 
 
 def test_errors_exit_with_message(memory):
-    with pytest.raises(SystemExit, match="secrets-mcp: give the command"):
-        cli.main(["allow", "xpto", "token"])
+    with pytest.raises(SystemExit, match="secrets-mcp: use -e"):
+        cli.main(["run", "xpto", "-e", "broken", "--", "true"])

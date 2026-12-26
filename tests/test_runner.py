@@ -2,8 +2,8 @@ import sys
 
 import pytest
 
-from secrets_mcp import cli, dialogs, rules, runner, vault
-from secrets_mcp.errors import CommandError, DialogError
+from secrets_mcp import runner, vault
+from secrets_mcp.errors import CommandError
 
 SECRET = "s3cr3t-Value/+ 42"
 PYTHON = sys.executable
@@ -15,37 +15,11 @@ def secret(memory):
     vault.set_secret("xpto", "token", SECRET)
 
 
-def test_output_is_redacted(approvals):
+def test_output_is_redacted():
     result = runner.run("xpto", [PYTHON, "-c", PRINT], {"T": "token"})
 
     assert result.exit_code == 0
     assert result.stdout.split() == ["[REDACTED]", "[REDACTED]"]
-    assert len(approvals) == 1
-    assert SECRET not in approvals[0]
-
-
-def test_denied_command_does_not_run(denial, tmp_path):
-    marker = tmp_path / "ran"
-    script = f"open({str(marker)!r}, 'w')"
-
-    with pytest.raises(DialogError):
-        runner.run("xpto", [PYTHON, "-c", script], {"T": "token"})
-
-    assert not marker.exists()
-
-
-def test_rule_skips_the_dialog(denial):
-    rules.add("xpto", "token", [PYTHON, "-c"])
-
-    result = runner.run("xpto", [PYTHON, "-c", "pass"], {"T": "token"})
-
-    assert result.exit_code == 0
-
-
-def test_newlines_cannot_forge_dialog_lines(approvals):
-    runner.run("xpto", [PYTHON, "-c", "pass\n\npass"], {"T": "token"})
-
-    assert "pass\\n\\npass" in approvals[0]
 
 
 @pytest.mark.parametrize(
@@ -56,40 +30,15 @@ def test_newlines_cannot_forge_dialog_lines(approvals):
         ([PYTHON], {"1BAD": "token"}, 60),
         ([PYTHON], {"T": "token"}, 0),
         (["no-such-program-here"], {"T": "token"}, 60),
-        ([PYTHON, "-c", "x" * 3000], {"T": "token"}, 60),
     ],
 )
-def test_invalid_requests(approvals, command, env, timeout):
+def test_invalid_requests(command, env, timeout):
     with pytest.raises(CommandError):
         runner.run("xpto", command, env, timeout=timeout)
 
-    assert approvals == []
 
-
-def test_timeout(approvals):
+def test_timeout():
     script = "import time; time.sleep(5)"
 
     with pytest.raises(CommandError):
         runner.run("xpto", [PYTHON, "-c", script], {"T": "token"}, timeout=1)
-
-
-def test_always_allow_all_asks_only_once(monkeypatch, tmp_path):
-    asked = []
-    monkeypatch.setattr(
-        dialogs, "approve", lambda message: asked.append(message) or True
-    )
-    vault.set_secret("other", "key", SECRET)
-
-    runner.run("xpto", [PYTHON, "-c", "pass"], {"T": "token"})
-    runner.run("other", [PYTHON, "-V"], {"K": "key"}, str(tmp_path))
-
-    assert len(asked) == 1
-
-
-def test_revoke_all_asks_again(denial):
-    rules.allow_all()
-    runner.run("xpto", [PYTHON, "-c", "pass"], {"T": "token"})
-    cli.main(["revoke", "--all"])
-
-    with pytest.raises(DialogError):
-        runner.run("xpto", [PYTHON, "-c", "pass"], {"T": "token"})
