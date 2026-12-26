@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.0 — 2026-12-26
+
+### Breaking Changes
+- **approval:** run commands without asking for approval (#30)
+
 ## v0.3.0 — 2026-12-26
 
 ### Features
