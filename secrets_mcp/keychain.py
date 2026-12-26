@@ -16,7 +16,7 @@ from secrets_mcp.config import CHUNK_SIZE, SERVICE
 from secrets_mcp.errors import VaultError
 
 BACKENDS = {
-    "darwin": (("keyring.backends.macOS", "Keyring"),),
+    "darwin": (("secrets_mcp.macos_keychain", "Keyring"),),
     "win32": (("keyring.backends.Windows", "WinVaultKeyring"),),
     "linux": (
         ("keyring.backends.SecretService", "Keyring"),

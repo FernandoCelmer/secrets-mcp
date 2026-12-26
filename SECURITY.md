@@ -23,6 +23,8 @@ in code, so `PYTHON_KEYRING_BACKEND` and keyring configuration files are ignored
   over the network, defeats redaction.
 - There is no approval step: any connected agent can run any command with any secret,
   without you seeing it. Redaction does not stop a command that sends a value elsewhere.
+- On macOS items are written by `/usr/bin/security`, so any process of your user can read
+  them with that tool, without a keychain prompt.
 - An AI with unrestricted shell access runs as your user. It can read the keychain or edit
   this code. Restrict it with your client's permission rules.
 - Processes of the same user can read the environment of the child process.
