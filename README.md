@@ -17,7 +17,7 @@ Your AI agent needs your API keys. It does not need to read them.
 
 Paste a token into a chat and it lives in the history, in logs and in the model context.
 `secrets-mcp` keeps it in the keychain of your own machine. The agent asks for it by name,
-you approve the command in a native window, once or always for that folder, and the output
+you approve the command in a native window, once or for everything, and the output
 comes back redacted.
 
 **One package, three ways to use it:** MCP server, command line and Python library.
