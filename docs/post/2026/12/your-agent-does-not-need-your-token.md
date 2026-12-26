@@ -12,9 +12,9 @@ An agent that calls an API needs the call to be authenticated. It does not need 
 its context. Those are different things, and most setups treat them as one.
 
 `secrets-mcp` separates them. The model names the secret and the command. Your machine puts
-the value in the environment of that one process, after you approve it, and removes it from
+the value in the environment of that one process, and removes it from
 the output before the model reads it.
 
 This stops the common accidents: tokens in chat history, in transcripts and in logs. It does
 not stop an agent that has a free shell and decides to go around it. Use it with your
-client's permission rules, and read the approval window.
+client's permission rules, because commands run without asking you.

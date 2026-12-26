@@ -24,5 +24,5 @@ a native window.
 
 ## Use it
 
-Ask: "Use `github_token` from context `xpto` and call `gh api user`." A window shows the
-command and the secrets it will receive. Allow it or deny it.
+Ask: "Use `github_token` from context `xpto` and call `gh api user`." The command runs at once, and the
+output comes back redacted.

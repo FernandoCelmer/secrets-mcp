@@ -17,8 +17,7 @@ Your AI agent needs your API keys. It does not need to read them.
 
 Paste a token into a chat and it lives in the history, in logs and in the model context.
 `secrets-mcp` keeps it in the keychain of your own machine. The agent asks for it by name,
-you approve the command in a native window, once or for everything, and the output
-comes back redacted.
+the command runs with it and the output comes back redacted.
 
 **One package, three ways to use it:** MCP server, command line and Python library.
 
@@ -43,7 +42,7 @@ secrets-mcp set xpto github_token
 |---|---|---|---|
 | Value enters the model context | yes | when the agent reads the file | not through its tools; output is redacted |
 | Value stored in plain text | chat history | yes | no, OS keychain |
-| Approval per command | no | no | yes, native window |
+| Redacted output | no | no | yes |
 | Separated by project | no | per folder | contexts |
 | Needs a server or account | no | no | no |
 
@@ -67,9 +66,6 @@ No tool returns a secret value.
 secrets-mcp set xpto github_token
 secrets-mcp list
 secrets-mcp run xpto -e GITHUB_TOKEN=github_token -- gh api user
-secrets-mcp allow xpto github_token -- gh api
-secrets-mcp rules xpto github_token
-secrets-mcp revoke xpto github_token
 secrets-mcp delete xpto github_token
 ```
 
@@ -90,7 +86,7 @@ print(result.exit_code, result.stdout)
 
 ## Platforms
 
-| System | Storage | Windows for typing and approving |
+| System | Storage | Window for typing |
 |--------|---------|----------------------------------|
 | macOS | Keychain | built in |
 | Windows | Credential Manager | built in (PowerShell) |

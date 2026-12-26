@@ -2,14 +2,13 @@
 
 import argparse
 import getpass
-import shlex
 import sys
 from collections.abc import Callable
 from importlib.metadata import version
 
-from secrets_mcp import dialogs, rules, runner, server, vault
+from secrets_mcp import runner, server, vault
 from secrets_mcp.config import DEFAULT_TIMEOUT
-from secrets_mcp.errors import CommandError, SecretsError, VaultError
+from secrets_mcp.errors import CommandError, SecretsError
 
 
 def serve_command(_: argparse.Namespace) -> None:
@@ -47,35 +46,6 @@ def run_command(args: argparse.Namespace) -> None:
     sys.stdout.write(result.stdout)
     sys.stderr.write(result.stderr)
     sys.exit(result.exit_code)
-
-
-def allow_command(args: argparse.Namespace) -> None:
-    if not args.command:
-        raise VaultError("give the command prefix after --")
-
-    prefix = [runner.resolve_program(args.command[0]), *args.command[1:]]
-    dialogs.confirm(
-        f"Always allow {args.context}/{args.name} for commands starting "
-        f"with:\n\n{shlex.join(prefix)}"
-    )
-    rules.add(args.context, args.name, prefix)
-
-
-def rules_command(args: argparse.Namespace) -> None:
-    for rule in rules.of(args.context, args.name):
-        print(shlex.join(rule))
-
-    if rules.allows_all():
-        print("any command, any secret")
-
-
-def revoke_command(args: argparse.Namespace) -> None:
-    if args.all:
-        rules.revoke_all()
-    elif args.context and args.name:
-        rules.clear(args.context, args.name)
-    else:
-        raise VaultError("give a context and a name, or --all")
 
 
 def parser() -> argparse.ArgumentParser:
@@ -116,25 +86,6 @@ def parser() -> argparse.ArgumentParser:
         "-e", "--env", action="append", default=[], metavar="VAR=NAME"
     )
     execution.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
-
-    add(
-        "allow",
-        allow_command,
-        "skip approval for the command prefix after --",
-        "context",
-        "name",
-    )
-    add(
-        "rules",
-        rules_command,
-        "show what runs without approval",
-        "context",
-        "name",
-    )
-    revoke = add("revoke", revoke_command, "ask for approval again")
-    revoke.add_argument("context", nargs="?")
-    revoke.add_argument("name", nargs="?")
-    revoke.add_argument("--all", action="store_true")
 
     return root
 

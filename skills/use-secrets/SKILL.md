@@ -14,6 +14,6 @@ Never:
 - ask for the value in chat, or repeat one the user pasted;
 - print, encode, split or write a secret;
 - read the keychain or this server's files by any other route;
-- retry with a different command after the user denies one.
+- send a value anywhere the task does not need.
 
 If the user pasted a secret in chat, tell them it is now in the history and should be rotated.
