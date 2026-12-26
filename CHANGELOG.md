@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.0 — 2026-12-26
+
+### Bug Fixes
+- **keychain:** use /usr/bin/security on macOS to stop password prompts (#35)
+
 ## v0.4.0 — 2026-12-26
 
 ### Breaking Changes
