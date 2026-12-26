@@ -20,6 +20,7 @@ CLI, library <── user ───────────────┘
 | `vault` | Storing and reading secrets | Know the operating system |
 | `index` | The file with names | See values |
 | `reference` | A validated `context/name` | Do input or output |
+| `macos_keychain` | The macOS store, through `/usr/bin/security` | Chunking |
 | `keychain` | Choosing the OS secure store, blobs, chunking | Know contexts |
 | `dialogs/` | One module per operating system | Decide what to ask |
 | `redaction` | Masking values and their encodings | Read secrets |
