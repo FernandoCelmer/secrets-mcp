@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.0 — 2026-12-26
+
+### Features
+- **approval:** ask once, for every secret (#25)
+
 ## v0.2.0 — 2026-12-25
 
 ### Features
