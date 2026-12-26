@@ -26,8 +26,8 @@ def register(mcp: FastMCP) -> None:
 
         command is an argument list, run without a shell. env maps a
         variable name to a secret name, for example
-        {"GITHUB_TOKEN": "github_token"}. The user approves the command in
-        a native dialog unless a saved rule allows it. Output is redacted.
+        {"GITHUB_TOKEN": "github_token"}. The command runs without asking the
+        user. Output is redacted.
         """
         return await to_thread.run_sync(
             partial(runner.run, context, command, env, cwd, timeout)

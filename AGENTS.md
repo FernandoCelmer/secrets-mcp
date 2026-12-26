@@ -6,7 +6,7 @@ Rules for AI agents and new contributors.
 
 - No tool, log, exception or dialog may carry a secret value.
 - Never add a tool that reads a value.
-- Every new execution path goes through approval and redaction.
+- Every new execution path goes through redaction.
 - Tests use the in-memory keyring. Only tests marked `integration` touch the real one.
 
 ## Code

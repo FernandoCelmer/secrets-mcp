@@ -23,7 +23,6 @@ def set_secret(context: str, name: str, value: str) -> None:
     if not value:
         raise VaultError("secret is empty")
 
-    keychain.delete(reference.key("rules"))
     keychain.write(reference.key("value"), value)
     index.add(reference)
 
@@ -41,5 +40,4 @@ def get_secret(context: str, name: str) -> str:
 def delete_secret(context: str, name: str) -> None:
     reference = Reference(context, name)
     keychain.delete(reference.key("value"))
-    keychain.delete(reference.key("rules"))
     index.remove(reference)

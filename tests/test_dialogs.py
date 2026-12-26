@@ -36,35 +36,11 @@ def test_cancel_is_a_denial(platform, monkeypatch):
     answer(monkeypatch, 1)
 
     with pytest.raises(DialogError):
-        dialogs.confirm("message")
+        dialogs.ask_secret("message")
 
 
 def test_unsupported_platform(monkeypatch):
     monkeypatch.setattr(dialogs.sys, "platform", "sunos5")
 
     with pytest.raises(DialogError):
-        dialogs.confirm("message")
-
-
-@pytest.mark.parametrize(
-    ("output", "always"),
-    [("Always allow all\n", True), ("Allow once\n", False)],
-)
-def test_approve(platform, monkeypatch, output, always):
-    answer(monkeypatch, 0, output)
-
-    assert dialogs.approve("message") is always
-
-
-def test_zenity_extra_button_exits_with_one(monkeypatch):
-    monkeypatch.setattr(dialogs.sys, "platform", "linux")
-    answer(monkeypatch, 1, "Always allow all\n")
-
-    assert dialogs.approve("message") is True
-
-
-def test_approve_denied(platform, monkeypatch):
-    answer(monkeypatch, 1)
-
-    with pytest.raises(DialogError):
-        dialogs.approve("message")
+        dialogs.ask_secret("message")
