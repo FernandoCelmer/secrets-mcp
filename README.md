@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/python-3.10%20%E2%80%93%203.13-blue" alt="Python 3.10 to 3.13">
   <img src="https://img.shields.io/badge/os-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS, Windows, Linux">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT"></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-fernandocelmer-secrets-mcp-0c5c2a19"><img src="https://mcp-index.tensorblock.co/v1/servers/github-fernandocelmer-secrets-mcp-0c5c2a19/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 <p align="center"><a href="https://fernandocelmer.github.io/secrets-mcp/">Documentation</a></p>
